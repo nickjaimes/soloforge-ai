@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SoloForge AI: The One-Person Media Machine</title>
+  <style>
+    /* =====================================================================
+       SOLOFORGE AI — ZERO-DEPENDENCY DESIGN SYSTEM
+       Theme: Midnight-blue (#070d19, #0d1629) + Gold/Amber (#d4af37, #f5c542)
+       Accents: Cyan (#38bdf8), Emerald (#10b981), Rose (#f43f5e)
+       ===================================================================== */
+    :root {
+      --bg-void: #070d19;
+      --bg-panel: #0d1629;
+      --bg-card: #111d35;
+      --bg-card-hover: #162544;
+      --bg-terminal: #050a14;
+      --border: rgba(212, 175, 55, 0.22);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --gold: #d4af37;
+      --gold-bright: #f5c542;
+      --gold-dim: rgba(212, 175, 55, 0.14);
+      --cyan: #38bdf8;
+      --cyan-dim: rgba(56, 189, 248, 0.14);
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-dim: rgba(244, 63, 94, 0.14);
+      --purple: #a78bfa;
+      --purple-dim: rgba(167, 139, 250, 0.14);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --blur: blur(12px);
+      --transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    body.lite-mode {
+      --blur: none;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      --transition: none;
+    }
+
+    body.lite-mode *,
+    body.lite-mode *::before,
+    body.lite-mode *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 15px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        radial-gradient(circle at 15% 0%, rgba(212, 175, 55, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.07), transparent 40%);
+      background-size: 28px 28px, 100% 100%, 100% 100%;
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Typography & Helpers */
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .gold-text { color: var(--gold-bright); }
+    .cyan-text { color: var(--cyan); }
+    .emerald-text { color: var(--emerald); }
+    .rose-text { color: var(--rose); }
+    .muted { color: var(--text-muted); }
+    .small { font-size: 0.8rem; }
+    .xs { font-size: 0.72rem; }
+
+    /* Container */
+    .app-shell {
+      width: 100%;
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 0 16px 48px;
+    }
+
+    /* Top Control Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 13, 25, 0.92);
+      backdrop-filter: var(--blur);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      margin: 0 -16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(56, 189, 248, 0.2));
+      border: 1px solid var(--gold);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #fff;
+      line-height: 1.15;
+    }
+
+    .brand-title span {
+      color: var(--gold-bright);
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill-global {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--emerald-dim);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: var(--emerald);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+      min-height: 34px;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--gold);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d4af37, #b88c1e);
+      color: #070d19;
+      border-color: var(--gold-bright);
+      font-weight: 700;
+    }
+
+    .btn-gold:hover {
+      background: linear-gradient(135deg, #f5c542, #d4af37);
+      border-color: #fff;
+    }
+
+    .btn-cyan {
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-emerald {
+      background: var(--emerald-dim);
+      color: var(--emerald);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-rose {
+      background: var(--rose-dim);
+      color: var(--rose);
+      border-color: rgba(244, 63, 94, 0.4);
+    }
+
+    .btn-active {
+      border-color: var(--gold-bright);
+      background: var(--gold-dim);
+      color: var(--gold-bright);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.72rem;
+      min-height: 28px;
+    }
+
+    /* Section Headers */
+    .section-block {
+      margin-bottom: 22px;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Cards & Panels */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-subtle {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    /* 1. Omnichannel Distribution Bar */
+    .omni-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .omni-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .omni-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .omni-pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-dim);
+    }
+
+    .omni-pill.is-on {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.1);
+      color: #fff;
+    }
+
+    .omni-pill.is-on .dot {
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    /* 2. Three-Column Foundation Strip */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 1200px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 900px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .grid-4 { grid-template-columns: 1fr; }
+      .topbar { padding: 10px 12px; }
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+    }
+
+    .kb-folder-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .kb-folder-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.06);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      color: var(--cyan);
+      font-size: 0.76rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .kb-folder-btn:hover {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--cyan);
+    }
+
+    /* Flow Connector */
+    .orchestrator-banner {
+      background: linear-gradient(90deg, rgba(13, 22, 41, 0.95), rgba(22, 37, 68, 0.95), rgba(13, 22, 41, 0.95));
+      border: 1px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 0 28px rgba(212, 175, 55, 0.12);
+    }
+
+    .orch-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #fff;
+    }
+
+    .orch-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stat-badge {
+      background: rgba(7, 13, 25, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 3. Agent Modules & Cards */
+    .module-col {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .module-header {
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .module-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+
+    .module-name {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .module-desc {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .agent-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .agent-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    .agent-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .agent-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .agent-role {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .badge-idle { background: rgba(100, 116, 139, 0.22); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+    .badge-running { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.45); }
+    .badge-waiting { background: var(--amber-dim); color: var(--gold-bright); border: 1px solid rgba(245, 197, 66, 0.5); }
+    .badge-complete { background: var(--emerald-dim); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.45); }
+    .badge-alert { background: var(--rose-dim); color: var(--rose); border: 1px solid rgba(244, 63, 94, 0.45); }
+
+    /* 4. Loop Stepper */
+    .loop-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .loop-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .step-card.is-current {
+      border-color: var(--gold-bright);
+      background: var(--gold-dim);
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.2);
+    }
+
+    .step-card.is-done {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .step-num {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--gold-bright);
+      margin-bottom: 2px;
+    }
+
+    .step-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* Terminal Morning Page */
+    .terminal {
+      background: var(--bg-terminal);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .terminal-bar {
+      background: #0b1220;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .term-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .term-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .term-body {
+      padding: 14px 16px;
+      font-size: 0.82rem;
+      line-height: 1.65;
+    }
+
+    .term-row {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.12);
+      padding: 2px 0;
+    }
+
+    .term-row:last-child { border-bottom: none; }
+
+    /* 5. Human Handoff Queue */
+    .alert-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .alert-grid { grid-template-columns: 1fr; }
+    }
+
+    .alert-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .alert-item:hover {
+      border-color: var(--gold);
+      background: var(--bg-card-hover);
+    }
+
+    .alert-item.is-selected {
+      border-color: var(--gold-bright);
+      background: var(--gold-dim);
+    }
+
+    .alert-item.is-live {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .gatekeeper-box {
+      background: rgba(5, 10, 20, 0.85);
+      border: 1px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      accent-color: var(--gold-bright);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* 6. Audit Log */
+    .log-list {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+
+    .log-entry {
+      font-size: 0.76rem;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid var(--cyan);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .log-entry.type-gate { border-left-color: var(--gold-bright); }
+    .log-entry.type-agent { border-left-color: var(--cyan); }
+    .log-entry.type-kb { border-left-color: var(--purple); }
+    .log-entry.type-live { border-left-color: var(--emerald); }
+
+    /* Modal & Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 15, 0.8);
+      backdrop-filter: var(--blur);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      background: var(--bg-terminal);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      color: #fff;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--gold-bright);
+    }
+
+    .textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #0d1629;
+      border: 1px solid var(--gold-bright);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.74rem;
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP CONTROL BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L20 7V17L12 22L4 17V7L12 2Z" stroke="#f5c542" stroke-width="1.8"/>
+            <circle cx="12" cy="12" r="3" fill="#38bdf8"/>
+            <path d="M12 2V9M20 7L14.5 10.5M20 17L14.5 13.5M12 22V15M4 17L9.5 13.5M4 7L9.5 10.5" stroke="#d4af37" stroke-width="1.2" opacity="0.8"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">SOLOFORGE <span>AI</span></div>
+          <div class="brand-sub" data-i18n="brandSub">The One-Person Media Machine • Nick Santiago</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="status-pill-global">
+          <span class="pulse-dot"></span>
+          <span id="globalStatusText">ACTIVE • 30 AGENTS • 0 EMPLOYEES</span>
+        </div>
+        <button class="btn btn-sm" id="langToggleBtn" type="button">EN / 日本語</button>
+        <button class="btn btn-sm" id="liteToggleBtn" type="button" data-i18n="liteModeOff">Lite Mode: OFF</button>
+        <button class="btn btn-sm btn-gold" id="quickInputBtn" type="button" data-i18n="quickAddBtn">+ Owner Input</button>
+      </div>
+    </header>
+
+    <!-- 1. OMNICHANNEL DISTRIBUTION BAR -->
+    <section class="section-block">
+      <div class="section-label">
+        <div class="section-title" data-i18n="secOmni">1. Omnichannel Distribution Bar</div>
+        <div class="small muted" id="activeChannelsCount">8 / 8 active</div>
+      </div>
+      <div class="panel omni-bar">
+        <div class="omni-list" id="omniList"></div>
+      </div>
+    </section>
+
+    <!-- 2. THREE-COLUMN FOUNDATION STRIP -->
+    <section class="section-block">
+      <div class="section-label">
+        <div class="section-title" data-i18n="secFoundation">2. Foundation Strip — Source, Input & Knowledge</div>
+        <div class="small muted" data-i18n="offlineBadge">100% Offline • localStorage Persistence</div>
+      </div>
+      <div class="grid-3">
+        <!-- Shared Foundation -->
+        <div class="panel-subtle">
+          <div class="small gold-text" style="font-weight:800; letter-spacing:0.06em;" data-i18n="sharedTitle">SHARED FOUNDATION</div>
+          <p class="xs muted" style="margin-top:4px;" data-i18n="sharedDesc">Brand rules, templates & connected repositories.</p>
+          <div class="chip-list">
+            <span class="chip">Brand Guidelines</span>
+            <span class="chip">Style Guides</span>
+            <span class="chip">Visual Assets</span>
+            <span class="chip">Templates</span>
+            <span class="chip">Core Tools</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+            <button class="btn btn-sm btn-cyan" type="button" onclick="openLinkModal('github')">GitHub Repo Link</button>
+            <button class="btn btn-sm btn-emerald" type="button" onclick="openLinkModal('drive')">Google Drive Link</button>
+          </div>
+        </div>
+
+        <!-- Owner Input -->
+        <div class="panel-subtle">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div class="small gold-text" style="font-weight:800; letter-spacing:0.06em;" data-i18n="ownerTitle">OWNER INPUT (YOU)</div>
+            <span class="badge badge-idle" id="ownerInputCount">0 items</span>
+          </div>
+          <p class="xs muted" style="margin-top:4px;" data-i18n="ownerDesc">Ideas, raw clips, voice samples, strategy notes & approvals.</p>
+          <div id="ownerInputPreview" style="margin-top:10px; display:flex; flex-direction:column; gap:6px;"></div>
+          <button class="btn btn-sm btn-gold" style="margin-top:10px; width:100%;" type="button" onclick="openOwnerModal()">+ Add Idea / Raw Clip / Note</button>
+        </div>
+
+        <!-- Knowledge Base -->
+        <div class="panel-subtle">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div class="small gold-text" style="font-weight:800; letter-spacing:0.06em;" data-i18n="kbTitle">KNOWLEDGE BASE (24+ FILES)</div>
+            <span class="badge badge-running" id="kbFileBadge">24 files</span>
+          </div>
+          <p class="xs muted" style="margin-top:4px;" data-i18n="kbDesc">Click any folder to inspect or edit saved markdown notes.</p>
+          <div class="kb-folder-grid" id="kbFolderGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CORE AGENT ORCHESTRATOR & 4-MODULE PIPELINE -->
+    <section class="section-block">
+      <div class="orchestrator-banner">
+        <div>
+          <div class="xs gold-text mono" style="letter-spacing:0.08em;" data-i18n="orchEyebrow">CORE AGENT ORCHESTRATOR</div>
+          <div class="orch-title" data-i18n="orchTitle">One-Person Media Machine — 4-Module Pipeline</div>
+        </div>
+        <div class="orch-stats" id="orchStats"></div>
+      </div>
+
+      <div class="grid-4" id="modulesGrid"></div>
+    </section>
+
+    <!-- 4. RUNS THE LOOP & MORNING PAGE REPORTING -->
+    <section class="section-block">
+      <div class="section-label">
+        <div class="section-title" data-i18n="secLoop">4. "Runs the Loop" & Morning Page Reporting</div>
+      </div>
+      <div class="grid-2">
+        <!-- Loop Stepper -->
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <div class="small gold-text mono" style="font-weight:700;">AUTONOMOUS LOOP</div>
+              <div style="font-weight:800; font-size:1rem;" data-i18n="loopHeading">Weekly Research → Goes Live → Tracing</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-sm btn-gold" type="button" id="advanceLoopBtn" data-i18n="advanceStep">Advance Step →</button>
+              <button class="btn btn-sm" type="button" id="resetLoopBtn" data-i18n="resetLoop">Reset</button>
+            </div>
+          </div>
+          <div class="loop-steps" id="loopSteps"></div>
+        </div>
+
+        <!-- Morning Page Terminal -->
+        <div class="terminal">
+          <div class="terminal-bar">
+            <div class="term-dots">
+              <span style="background:#ef4444;"></span>
+              <span style="background:#f59e0b;"></span>
+              <span style="background:#10b981;"></span>
+            </div>
+            <div class="xs muted mono">$ morning-page --today</div>
+            <button class="btn btn-sm btn-emerald" type="button" id="regenReportBtn" data-i18n="regenBtn">Regenerate Report</button>
+          </div>
+          <div class="term-body" id="morningPageBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. HUMAN HANDOFF & GATEKEEPER APPROVAL GATE -->
+    <section class="section-block">
+      <div class="section-label">
+        <div class="section-title" data-i18n="secHandoff">5. Human Handoff & Gatekeeper Approval Lock ("What Interrupts the Loop")</div>
+        <div class="small muted" id="alertPendingCount">0 awaiting Nick</div>
+      </div>
+      <div class="panel">
+        <p class="small muted" data-i18n="handoffDesc">Select any alert below to review and unlock the mandatory Three-Check Gatekeeper before marking it "Goes Live".</p>
+        <div class="alert-grid" id="alertGrid"></div>
+
+        <div class="gatekeeper-box" id="gatekeeperBox">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+              <div class="xs gold-text mono" style="font-weight:800;">THREE-CHECK GATEKEEPER RELEASE LOCK</div>
+              <div style="font-weight:800; font-size:0.95rem;" id="gateSelectedTitle">Select an alert item above</div>
+            </div>
+            <span class="badge badge-waiting" id="gateStatusBadge">LOCKED</span>
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="chkAccuracy" />
+            <span><strong data-i18n="chk1Title">1. Accuracy / Honest Labels Verified</strong><br><span class="xs muted" data-i18n="chk1Desc">No fabricated claims, fake numbers, or misleading hooks.</span></span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="chkBrand" />
+            <span><strong data-i18n="chk2Title">2. Brand / Visual Preservation Verified</strong><br><span class="xs muted" data-i18n="chk2Desc">Voice, tone, avatar, captions, and visuals match SoloForge AI guidelines.</span></span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="chkHuman" />
+            <span><strong data-i18n="chk3Title">3. Final Human Approval by Nick Santiago</strong><br><span class="xs muted" data-i18n="chk3Desc">Owner confirms this item is cleared for omnichannel release.</span></span>
+          </label>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+            <button class="btn btn-gold" type="button" id="approveGoLiveBtn" disabled data-i18n="goLiveBtn">Mark as "Goes Live"</button>
+            <button class="btn" type="button" id="clearChecksBtn" data-i18n="clearChecksBtn">Clear Checks</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. HONEST AUDIT LOG & BACKUP PERSISTENCE -->
+    <section class="section-block">
+      <div class="section-label">
+        <div class="section-title" data-i18n="secAudit">6. Honest Audit Log & Offline Backup</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn btn-sm btn-cyan" type="button" id="exportJsonBtn" data-i18n="exportJson">Export JSON Backup</button>
+          <button class="btn btn-sm" type="button" id="importJsonBtn" data-i18n="importJson">Import JSON</button>
+          <button class="btn btn-sm btn-rose" type="button" id="resetDataBtn" data-i18n="resetAll">Reset State</button>
+          <input type="file" id="importFileInput" accept=".json" style="display:none;" />
+        </div>
+      </div>
+      <div class="panel">
+        <div class="log-list" id="auditLogList"></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      SoloForge AI: The One-Person Media Machine • Designed for Nick Santiago • Zero-Dependency Local Control Deck • 0 Employees, 30 Autonomous Agents
+    </footer>
+  </div>
+
+  <!-- MODAL: AGENT INSPECTOR & AI HANDOFF PROMPTS -->
+  <div class="modal-backdrop" id="agentModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="xs gold-text mono" id="modalAgentModule">MODULE</div>
+          <h3 id="modalAgentName" style="font-size:1.15rem; color:#fff;">Agent Name</h3>
+          <div class="small muted" id="modalAgentRole">Role description</div>
+        </div>
+        <button class="btn btn-sm" type="button" onclick="closeModal('agentModal')">✕</button>
+      </div>
+
+      <label class="field-label">Agent Status</label>
+      <div style="display:flex; flex-wrap:wrap; gap:6px;" id="modalStatusButtons"></div>
+
+      <label class="field-label">Agent Working Notes (saved offline)</label>
+      <textarea class="textarea" id="modalAgentNotes" placeholder="Add instructions, observations, or links for this agent..."></textarea>
+
+      <label class="field-label">One-Click AI Handoff Prompts</label>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <button class="btn btn-sm btn-cyan" type="button" onclick="copyHandoff('Gemini')">Copy for Gemini</button>
+        <button class="btn btn-sm btn-emerald" type="button" onclick="copyHandoff('ChatGPT')">Copy for ChatGPT</button>
+        <button class="btn btn-sm btn-gold" type="button" onclick="copyHandoff('MUSE')">Copy for MUSE</button>
+        <button class="btn btn-sm" type="button" onclick="copyHandoff('DeepSeek')">Copy for DeepSeek</button>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button class="btn" type="button" onclick="closeModal('agentModal')">Cancel</button>
+        <button class="btn btn-gold" type="button" id="saveAgentBtn">Save Agent</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: KNOWLEDGE BASE EXPLORER -->
+  <div class="modal-backdrop" id="kbModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="xs cyan-text mono">KNOWLEDGE BASE EXPLORER</div>
+          <h3 id="kbModalTitle" class="mono" style="font-size:1.15rem; color:#fff;">/folder</h3>
+        </div>
+        <button class="btn btn-sm" type="button" onclick="closeModal('kbModal')">✕</button>
+      </div>
+      <div class="xs muted" id="kbModalFiles">Files in folder: 3 markdown documents</div>
+      <label class="field-label">Editable Folder Notes (.md)</label>
+      <textarea class="textarea mono" id="kbModalTextarea" style="min-height:190px;"></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button class="btn" type="button" onclick="closeModal('kbModal')">Close</button>
+        <button class="btn btn-gold" type="button" id="saveKbBtn">Save to Knowledge Base</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: OWNER INPUT QUICK-ADD -->
+  <div class="modal-backdrop" id="ownerModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="xs gold-text mono">OWNER INPUT (YOU)</div>
+          <h3 style="font-size:1.1rem; color:#fff;">Add Idea, Raw Clip, Voice Sample or Note</h3>
+        </div>
+        <button class="btn btn-sm" type="button" onclick="closeModal('ownerModal')">✕</button>
+      </div>
+      <label class="field-label">Input Type</label>
+      <select class="select" id="ownerType">
+        <option value="Idea">💡 Idea / Hook</option>
+        <option value="Raw Clip">🎬 Raw Clip Link</option>
+        <option value="Voice Sample">🎙️ Voice Sample</option>
+        <option value="Strategy Note">📋 Strategy Note</option>
+        <option value="Approval">✅ Approval Directive</option>
+      </select>
+      <label class="field-label">Content / Details</label>
+      <textarea class="textarea" id="ownerText" placeholder="Enter your note, link, or creative direction..."></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button class="btn" type="button" onclick="closeModal('ownerModal')">Cancel</button>
+        <button class="btn btn-gold" type="button" id="saveOwnerInputBtn">Add to Queue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EXTERNAL LINKER (GitHub / Drive) -->
+  <div class="modal-backdrop" id="linkModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="xs cyan-text mono">SHARED FOUNDATION LINKER</div>
+          <h3 id="linkModalTitle" style="font-size:1.1rem; color:#fff;">Configure Link</h3>
+        </div>
+        <button class="btn btn-sm" type="button" onclick="closeModal('linkModal')">✕</button>
+      </div>
+      <label class="field-label">Repository / Folder URL</label>
+      <input class="input" type="url" id="linkModalInput" placeholder="https://..." />
+      <div style="display:flex; justify-content:space-between; gap:8px; margin-top:14px;">
+        <button class="btn btn-cyan" type="button" id="openLinkExternalBtn">Open Link ↗</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" type="button" onclick="closeModal('linkModal')">Close</button>
+          <button class="btn btn-gold" type="button" id="saveLinkBtn">Save URL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    /* =====================================================================
+       SOLOFORGE AI — APPLICATION STATE, DATA & PERSISTENCE
+       ===================================================================== */
+    const STORAGE_KEY = 'soloforge_ai_state_v1';
+
+    const I18N = {
+      en: {
+        brandSub: 'The One-Person Media Machine • Nick Santiago',
+        liteModeOff: 'Lite Mode: OFF',
+        liteModeOn: 'Lite Mode: ON',
+        quickAddBtn: '+ Owner Input',
+        secOmni: '1. Omnichannel Distribution Bar',
+        secFoundation: '2. Foundation Strip — Source, Input & Knowledge',
+        offlineBadge: '100% Offline • localStorage Persistence',
+        sharedTitle: 'SHARED FOUNDATION',
+        sharedDesc: 'Brand rules, templates & connected repositories.',
+        ownerTitle: 'OWNER INPUT (YOU)',
+        ownerDesc: 'Ideas, raw clips, voice samples, strategy notes & approvals.',
+        kbTitle: 'KNOWLEDGE BASE (24+ FILES)',
+        kbDesc: 'Click any folder to inspect or edit saved markdown notes.',
+        orchEyebrow: 'CORE AGENT ORCHESTRATOR',
+        orchTitle: 'One-Person Media Machine — 4-Module Pipeline',
+        secLoop: '4. "Runs the Loop" & Morning Page Reporting',
+        loopHeading: 'Weekly Research → Goes Live → Tracing',
+        advanceStep: 'Advance Step →',
+        resetLoop: 'Reset',
+        regenBtn: 'Regenerate Report',
+        secHandoff: '5. Human Handoff & Gatekeeper Approval Lock ("What Interrupts the Loop")',
+        handoffDesc: 'Select any alert below to review and unlock the mandatory Three-Check Gatekeeper before marking it "Goes Live".',
+        chk1Title: '1. Accuracy / Honest Labels Verified',
+        chk1Desc: 'No fabricated claims, fake numbers, or misleading hooks.',
+        chk2Title: '2. Brand / Visual Preservation Verified',
+        chk2Desc: 'Voice, tone, avatar, captions, and visuals match SoloForge AI guidelines.',
+        chk3Title: '3. Final Human Approval by Nick Santiago',
+        chk3Desc: 'Owner confirms this item is cleared for omnichannel release.',
+        goLiveBtn: 'Mark as "Goes Live"',
+        clearChecksBtn: 'Clear Checks',
+        secAudit: '6. Honest Audit Log & Offline Backup',
+        exportJson: 'Export JSON Backup',
+        importJson: 'Import JSON',
+        resetAll: 'Reset State'
+      },
+      ja: {
+        brandSub: 'ワンパーソン・メディアマシン • Nick Santiago',
+        liteModeOff: 'ライトモード: OFF',
+        liteModeOn: 'ライトモード: ON',
+        quickAddBtn: '+ オーナー入力',
+        secOmni: '1. オムニチャネル配信バー',
+        secFoundation: '2. 基盤ストリップ — 共有基盤・入力・ナレッジ',
+        offlineBadge: '100% オフライン • localStorage 自動保存',
+        sharedTitle: '共有基盤 (SHARED FOUNDATION)',
+        sharedDesc: 'ブランド規定、テンプレート、外部リポジトリ連携。',
+        ownerTitle: 'オーナー入力 (あなた)',
+        ownerDesc: 'アイデア、動画素材、音声サンプル、戦略メモ、承認。',
+        kbTitle: 'ナレッジベース (24+ ファイル)',
+        kbDesc: 'フォルダをクリックしてMarkdownメモを閲覧・編集できます。',
+        orchEyebrow: 'コア・エージェント・オーケストレーター',
+        orchTitle: 'SoloForge AI — 4モジュール・パイプライン',
+        secLoop: '4. 「ループ実行」 & モーニングページ報告',
+        loopHeading: '週次リサーチ → 公開 → パフォーマンス追跡',
+        advanceStep: '次のステップへ →',
+        resetLoop: 'リセット',
+        regenBtn: 'レポート再生成',
+        secHandoff: '5. ヒューマン承認 & ゲートキーパーロック',
+        handoffDesc: 'アラートを選択し、3つの必須チェックを完了させて「公開 (Goes Live)」にします。',
+        chk1Title: '1. 正確性 / 正直なラベル確認済み',
+        chk1Desc: '誇張・虚偽の主張や誤解を招くフックがないこと。',
+        chk2Title: '2. ブランド / ビジュアル整合性確認済み',
+        chk2Desc: 'トーン、音声、アバター、字幕がSoloForge AI規定に沿っていること。',
+        chk3Title: '3. Nick Santiago 本人の最終承認',
+        chk3Desc: '全チャネルへの配信をオーナーが最終許可したこと。',
+        goLiveBtn: '「公開 (Goes Live)」にする',
+        clearChecksBtn: 'チェック解除',
+        secAudit: '6. 監査ログ & オフラインバックアップ',
+        exportJson: 'JSONエクスポート',
+        importJson: 'JSONインポート',
+        resetAll: '初期化'
+      }
+    };
+
+    const STATUS_CYCLE = ['idle', 'running', 'waiting', 'complete'];
+    const STATUS_LABELS = {
+      idle: 'Idle',
+      running: 'Running',
+      waiting: 'Waiting Approval',
+      complete: 'Complete'
+    };
+
+    function createDefaultState() {
+      return {
+        lang: 'en',
+        liteMode: false,
+        links: {
+          github: 'https://github.com/',
+          drive: 'https://drive.google.com/'
+        },
+        channels: [
+          { id: 'youtube', name: 'YouTube', on: true },
+          { id: 'tiktok', name: 'TikTok', on: true },
+          { id: 'facebook', name: 'Facebook', on: true },
+          { id: 'instagram', name: 'Instagram', on: true },
+          { id: 'x', name: 'X', on: true },
+          { id: 'threads', name: 'Threads', on: true },
+          { id: 'linkedin', name: 'LinkedIn', on: true },
+          { id: 'substack', name: 'Substack/Blog', on: true }
+        ],
+        ownerInputs: [
+          { id: 1, type: 'Idea', text: 'Breakdown: How 30 AI agents replace a 5-person media team.', ts: '2026-12-30 08:15' },
+          { id: 2, type: 'Strategy Note', text: 'Prioritize honest labeling and crisp midnight-gold visual polish.', ts: '2026-12-30 09:40' }
+        ],
+        kb: {
+          '/niche': { count: 3, notes: '# /niche\n- Target: Solo operators, creators, AI-first founders.\n- Core promise: Leverage without headcount.\n- Anti-patterns: No fake income screenshots or hype.' },
+          '/hooks': { count: 4, notes: '# /hooks\n- Pattern interrupt: "0 employees. 30 agents. Here is the exact map."\n- Contrarian: "Stop hiring before you automate your media loop."' },
+          '/voice': { count: 3, notes: '# /voice\n- Direct, calm, architectural, honest.\n- Short sentences. Concrete numbers.\n- Bilingual EN/JA friendly.' },
+          '/scripts': { count: 4, notes: '# /scripts\n- Structure: Hook (3s) -> Proof Diagram (12s) -> 3 Steps (30s) -> Soft CTA (10s).' },
+          '/video': { count: 3, notes: '# /video\n- Midnight-blue & gold palette.\n- High-contrast captions centered safely for mobile 9:16.' },
+          '/leads': { count: 3, notes: '# /leads\n- Classify every DM/comment: Buying vs Watching.\n- Hot leads route directly to Human Handoff.' },
+          '/publishing': { count: 2, notes: '# /publishing\n- Gatekeeper check mandatory before any post Goes Live.\n- Tailor title per platform.' },
+          '/reporting': { count: 2, notes: '# /reporting\n- Daily Morning Page generated at 08:00 JST.\n- Track Videos Made, Views, Leads, Calls Booked.' }
+        },
+        modules: [
+          {
+            id: 'm1', tag: 'MODULE 1 • 8 AGENTS', name: 'Viral Radar', desc: 'Finds videos that blew past usual views',
+            agents: [
+              { id: 'a1', name: 'Outlier Scanner', role: 'Detects 5x+ view spikes', status: 'running', notes: 'Scanning YouTube & TikTok niches.' },
+              { id: 'a2', name: 'Hook Extractor', role: 'Pulls first 3-second hooks', status: 'running', notes: 'Captured 12 high-retention openers.' },
+              { id: 'a3', name: 'Creator Watch', role: 'Tracks top 40 peer channels', status: 'complete', notes: 'Weekly watchlist refreshed.' },
+              { id: 'a4', name: 'Format Mapper', role: 'Classifies pacing & structure', status: 'idle', notes: '' },
+              { id: 'a5', name: 'Keyword Miner', role: 'Finds rising search queries', status: 'running', notes: 'Tracking AI workflow & solopreneur terms.' },
+              { id: 'a6', name: 'Hook Library Sync', role: 'Updates /hooks markdown', status: 'complete', notes: '4 new hooks archived.' },
+              { id: 'a7', name: 'Signal Filter', role: 'Removes low-trust hype topics', status: 'running', notes: 'Strict honesty filter enabled.' },
+              { id: 'a8', name: 'Brief Compiler', role: 'Packages weekly research brief', status: 'complete', notes: 'Ready for Video Factory.' }
+            ]
+          },
+          {
+            id: 'm2', tag: 'MODULE 2 • 8 AGENTS', name: 'Video Factory', desc: 'Script, avatar & voice, all in your style',
+            agents: [
+              { id: 'a9', name: 'Script Gen', role: 'Drafts hooks & tight scripts', status: 'running', notes: 'Drafting Episode #15.' },
+              { id: 'a10', name: 'Fact & Claim Check', role: 'Flags claims needing proof', status: 'waiting', notes: '1 stat needs owner verification.' },
+              { id: 'a11', name: 'Voice Cloning', role: 'Synthesizes creator voiceover', status: 'idle', notes: '' },
+              { id: 'a12', name: 'Avatar Generation', role: 'Renders studio presenter', status: 'idle', notes: '' },
+              { id: 'a13', name: 'Auto-Captions', role: 'Formats crisp mobile subtitles', status: 'complete', notes: 'EN + JA templates ready.' },
+              { id: 'a14', name: 'Thumbnails', role: 'Midnight-gold high-CTR covers', status: 'running', notes: 'Testing 2 clean variants.' },
+              { id: 'a15', name: 'Final Polish', role: 'Pacing, audio mix & brand QA', status: 'complete', notes: 'Brand palette verified.' },
+              { id: 'a16', name: 'Asset Packager', role: 'Exports multi-aspect ratios', status: 'complete', notes: '9:16 & 16:9 prepared.' }
+            ]
+          },
+          {
+            id: 'm3', tag: 'MODULE 3 • 8 AGENTS', name: 'Lead Catcher', desc: 'Every comment & DM answered in seconds',
+            agents: [
+              { id: 'a17', name: 'DM Watcher', role: 'Monitors inbound messages', status: 'running', notes: 'Watching IG, X, LinkedIn.' },
+              { id: 'a18', name: 'Comment Listener', role: 'Scans new video comments', status: 'running', notes: '37 signals caught yesterday.' },
+              { id: 'a19', name: 'Intent Analysis', role: 'Buying vs Watching classifier', status: 'running', notes: 'Flagged 6 high-intent leads.' },
+              { id: 'a20', name: 'Auto-Replies', role: 'Fast, helpful contextual replies', status: 'complete', notes: 'Zero spam rules active.' },
+              { id: 'a21', name: 'Smart Sorting', role: 'Tags priority & topic cluster', status: 'running', notes: '' },
+              { id: 'a22', name: 'Call Booker', role: 'Routes qualified leads to calendar', status: 'complete', notes: '6 calls booked.' },
+              { id: 'a23', name: 'CRM Sync', role: 'Logs contacts & source videos', status: 'running', notes: '' },
+              { id: 'a24', name: 'Follow-Up Sequencer', role: 'Gentle 24h value follow-ups', status: 'waiting', notes: 'Awaiting tone approval.' }
+            ]
+          },
+          {
+            id: 'm4', tag: 'MODULE 4 • 6 AGENTS', name: 'Auto Publisher', desc: 'Posts every approved video, everywhere',
+            agents: [
+              { id: 'a25', name: 'Human Approval Gate', role: 'Blocks release until Nick signs', status: 'waiting', notes: 'Mandatory 3-check lock.' },
+              { id: 'a26', name: 'Omnichannel Queue', role: 'Schedules optimal drop times', status: 'running', notes: 'JST / EST window balanced.' },
+              { id: 'a27', name: 'Platform Formatter', role: 'Adapts YT / TikTok / LinkedIn', status: 'complete', notes: '' },
+              { id: 'a28', name: 'Smart Titles', role: 'Writes honest, punchy titles', status: 'complete', notes: '' },
+              { id: 'a29', name: 'Descriptions & SEO', role: 'Chapters, links & clean copy', status: 'complete', notes: '' },
+              { id: 'a30', name: 'Lead Gen Tags', role: 'Attaches attribution UTMs', status: 'running', notes: 'Tracking views → booked calls.' }
+            ]
+          }
+        ],
+        loopStep: 3, // 0..5
+        loopLabels: [
+          'Weekly Research',
+          'Hands Off Production',
+          'Fact & Claim Checks',
+          'Owner Yes',
+          'Goes Live',
+          'Performance Tracing'
+        ],
+        metrics: {
+          videosMade: 14,
+          viewsYesterday: 48200,
+          leadsCaught: 37,
+          callsBooked: 6
+        },
+        alerts: [
+          { id: 'al1', title: 'Script Ready', detail: 'Ep. #15 — "0 Employees Media Loop"', severity: 'waiting', status: 'pending' },
+          { id: 'al2', title: 'Video Ready', detail: 'Short #14 — Midnight Gold Cut', severity: 'waiting', status: 'pending' },
+          { id: 'al3', title: 'Video Makes a Claim', detail: 'Verify "48,200 views" citation', severity: 'alert', status: 'pending' },
+          { id: 'al4', title: 'Video Blowing Up!', detail: 'LinkedIn clip at 4.2x average', severity: 'running', status: 'pending' },
+          { id: 'al5', title: 'Hot Lead Identified', detail: 'Agency founder asked for build', severity: 'alert', status: 'pending' },
+          { id: 'al6', title: 'Lead Wants You', detail: 'Direct reply requested on X', severity: 'waiting', status: 'pending' },
+          { id: 'al7', title: 'Angry / Critical Comments', detail: '1 skeptical comment on automation', severity: 'alert', status: 'pending' },
+          { id: 'al8', title: 'High Views, No Leads', detail: 'TikTok #12 — review CTA hook', severity: 'waiting', status: 'pending' }
+        ],
+        selectedAlertId: 'al1',
+        auditLog: [
+          { ts: '2026-12-30 08:00', type: 'live', msg: 'Morning Page compiled: 14 videos, 48,200 views, 37 leads caught.' },
+          { ts: '2026-12-30 09:12', type: 'agent', msg: 'Viral Radar archived 4 new hooks into /hooks.' },
+          { ts: '2026-12-30 10:05', type: 'gate', msg: 'Gatekeeper locked Ep. #15 awaiting 3-check approval.' }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let editingAgent = null;
+    let editingKbKey = null;
+    let editingLinkKey = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        return Object.assign(createDefaultState(), JSON.parse(raw));
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        toast('Could not save to localStorage.');
+      }
+    }
+
+    function nowTime() {
+      const d = new Date();
+      return d.toISOString().slice(0, 16).replace('T', ' ');
+    }
+
+    function logEvent(msg, type = 'agent') {
+      state.auditLog.unshift({ ts: nowTime(), type, msg });
+      if (state.auditLog.length > 60) state.auditLog.pop();
+      saveState();
+      renderAuditLog();
+    }
+
+    function toast(text) {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = text;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      toast(successMsg);
+    }
+
+    /* =====================================================================
+       RENDER FUNCTIONS
+       ===================================================================== */
+    function applyLanguageAndLite() {
+      const dict = I18N[state.lang] || I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.body.classList.toggle('lite-mode', !!state.liteMode);
+      document.getElementById('liteToggleBtn').textContent = state.liteMode ? dict.liteModeOn : dict.liteModeOff;
+      document.getElementById('liteToggleBtn').classList.toggle('btn-active', !!state.liteMode);
+      document.getElementById('langToggleBtn').classList.toggle('btn-active', state.lang === 'ja');
+    }
+
+    function renderOmni() {
+      const list = document.getElementById('omniList');
+      list.innerHTML = '';
+      let onCount = 0;
+      state.channels.forEach(ch => {
+        if (ch.on) onCount++;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `omni-pill ${ch.on ? 'is-on' : ''}`;
+        btn.innerHTML = `<span class="dot"></span><span>${ch.name}</span><span class="xs mono">${ch.on ? 'ON' : 'OFF'}</span>`;
+        btn.onclick = () => {
+          ch.on = !ch.on;
+          saveState();
+          renderOmni();
+          logEvent(`Channel ${ch.name} toggled ${ch.on ? 'ON' : 'OFF'}.`, 'agent');
+        };
+        list.appendChild(btn);
+      });
+      document.getElementById('activeChannelsCount').textContent = `${onCount} / ${state.channels.length} active`;
+    }
+
+    function renderFoundation() {
+      // Owner Input Preview
+      const preview = document.getElementById('ownerInputPreview');
+      preview.innerHTML = '';
+      state.ownerInputs.slice(0, 3).forEach(item => {
+        const div = document.createElement('div');
+        div.style.cssText = 'font-size:0.75rem; padding:6px 8px; border-radius:6px; background:rgba(255,255,255,0.04); border:1px solid var(--border-subtle);';
+        div.innerHTML = `<strong class="gold-text">${item.type}:</strong> ${escapeHtml(item.text)}`;
+        preview.appendChild(div);
+      });
+      document.getElementById('ownerInputCount').textContent = `${state.ownerInputs.length} items`;
+
+      // Knowledge Base
+      const grid = document.getElementById('kbFolderGrid');
+      grid.innerHTML = '';
+      let totalFiles = 0;
+      Object.keys(state.kb).forEach(key => {
+        const info = state.kb[key];
+        totalFiles += info.count;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'kb-folder-btn';
+        btn.innerHTML = `<span>${key}</span><span>${info.count}</span>`;
+        btn.onclick = () => openKbModal(key);
+        grid.appendChild(btn);
+      });
+      document.getElementById('kbFileBadge').textContent = `${totalFiles} files`;
+    }
+
+    function getAgentCounts() {
+      let total = 0, running = 0, waiting = 0, complete = 0;
+      state.modules.forEach(m => m.agents.forEach(a => {
+        total++;
+        if (a.status === 'running') running++;
+        if (a.status === 'waiting') waiting++;
+        if (a.status === 'complete') complete++;
+      }));
+      return { total, running, waiting, complete };
+    }
+
+    function renderModules() {
+      const counts = getAgentCounts();
+      document.getElementById('orchStats').innerHTML = `
+        <div class="stat-badge"><span class="cyan-text mono">●</span> <strong>${counts.running}</strong> Running</div>
+        <div class="stat-badge"><span class="gold-text mono">●</span> <strong>${counts.waiting}</strong> Waiting</div>
+        <div class="stat-badge"><span class="emerald-text mono">●</span> <strong>${counts.complete}</strong> Complete</div>
+        <div class="stat-badge"><span class="muted mono">Σ</span> <strong>${counts.total}</strong> Agents</div>
+      `;
+
+      const grid = document.getElementById('modulesGrid');
+      grid.innerHTML = '';
+      state.modules.forEach(mod => {
+        const col = document.createElement('div');
+        col.className = 'module-col';
+        col.innerHTML = `
+          <div class="module-header">
+            <div>
+              <div class="module-tag">${mod.tag}</div>
+              <div class="module-name">${mod.name}</div>
+              <div class="module-desc">${mod.desc}</div>
+            </div>
+          </div>
+        `;
+        mod.agents.forEach(ag => {
+          const card = document.createElement('div');
+          card.className = 'agent-card';
+          card.innerHTML = `
+            <div class="agent-top">
+              <div class="agent-name">${ag.name}</div>
+              <span class="badge badge-${ag.status}">${STATUS_LABELS[ag.status]}</span>
+            </div>
+            <div class="agent-role">${ag.role}</div>
+          `;
+          card.onclick = () => openAgentModal(mod, ag);
+          col.appendChild(card);
+        });
+        grid.appendChild(col);
+      });
+    }
+
+    function renderLoop() {
+      const wrap = document.getElementById('loopSteps');
+      wrap.innerHTML = '';
+      state.loopLabels.forEach((label, idx) => {
+        const div = document.createElement('div');
+        const cls = idx < state.loopStep ? 'is-done' : (idx === state.loopStep ? 'is-current' : '');
+        div.className = `step-card ${cls}`;
+        div.innerHTML = `<div class="step-num">STEP ${idx + 1}</div><div class="step-title">${label}</div>`;
+        div.onclick = () => {
+          state.loopStep = idx;
+          saveState();
+          renderLoop();
+          logEvent(`Loop stepped to #${idx + 1}: ${label}`, 'agent');
+        };
+        wrap.appendChild(div);
+      });
+    }
+
+    function renderMorningPage() {
+      const counts = getAgentCounts();
+      const pendingAlerts = state.alerts.filter(a => a.status === 'pending').length;
+      const body = document.getElementById('morningPageBody');
+      body.innerHTML = `
+        <div class="term-row"><span class="muted">videos_made</span><span class="gold-text">${state.metrics.videosMade}</span></div>
+        <div class="term-row"><span class="muted">views_yesterday</span><span class="cyan-text">${state.metrics.viewsYesterday.toLocaleString()}</span></div>
+        <div class="term-row"><span class="muted">leads_caught</span><span class="emerald-text">${state.metrics.leadsCaught}</span></div>
+        <div class="term-row"><span class="muted">calls_booked</span><span class="emerald-text">${state.metrics.callsBooked}</span></div>
+        <div class="term-row"><span class="muted">agents_running</span><span class="cyan-text">${counts.running} / ${counts.total}</span></div>
+        <div class="term-row"><span class="muted">waiting_on_you</span><span class="gold-text">${pendingAlerts}</span></div>
+        <div class="term-row"><span class="muted">morning-page.md</span><span class="muted">${nowTime()} JST</span></div>
+      `;
+    }
+
+    function renderAlertsAndGate() {
+      const grid = document.getElementById('alertGrid');
+      grid.innerHTML = '';
+      let pending = 0;
+      state.alerts.forEach(al => {
+        if (al.status === 'pending') pending++;
+        const div = document.createElement('div');
+        const isSel = al.id === state.selectedAlertId;
+        const isLive = al.status === 'live';
+        div.className = `alert-item ${isSel ? 'is-selected' : ''} ${isLive ? 'is-live' : ''}`;
+        div.innerHTML = `
+          <div>
+            <div style="font-size:0.84rem; font-weight:700; color:#fff;">${al.title}</div>
+            <div class="xs muted">${al.detail}</div>
+          </div>
+          <span class="badge ${isLive ? 'badge-complete' : 'badge-' + al.severity}">${isLive ? 'GOES LIVE' : 'REVIEW'}</span>
+        `;
+        div.onclick = () => {
+          state.selectedAlertId = al.id;
+          clearGateChecks();
+          renderAlertsAndGate();
+        };
+        grid.appendChild(div);
+      });
+      document.getElementById('alertPendingCount').textContent = `${pending} awaiting Nick`;
+
+      const sel = state.alerts.find(a => a.id === state.selectedAlertId);
+      if (sel) {
+        document.getElementById('gateSelectedTitle').textContent = `${sel.title} — ${sel.detail}`;
+        const badge = document.getElementById('gateStatusBadge');
+        badge.textContent = sel.status === 'live' ? 'RELEASED' : 'LOCKED';
+        badge.className = `badge ${sel.status === 'live' ? 'badge-complete' : 'badge-waiting'}`;
+      }
+      updateGateButtonState();
+    }
+
+    function updateGateButtonState() {
+      const c1 = document.getElementById('chkAccuracy').checked;
+      const c2 = document.getElementById('chkBrand').checked;
+      const c3 = document.getElementById('chkHuman').checked;
+      document.getElementById('approveGoLiveBtn').disabled = !(c1 && c2 && c3);
+    }
+
+    function clearGateChecks() {
+      document.getElementById('chkAccuracy').checked = false;
+      document.getElementById('chkBrand').checked = false;
+      document.getElementById('chkHuman').checked = false;
+      updateGateButtonState();
+    }
+
+    function renderAuditLog() {
+      const list = document.getElementById('auditLogList');
+      list.innerHTML = '';
+      state.auditLog.forEach(entry => {
+        const div = document.createElement('div');
+        div.className = `log-entry type-${entry.type}`;
+        div.innerHTML = `<span>${escapeHtml(entry.msg)}</span><span class="mono xs muted" style="white-space:nowrap;">${entry.ts}</span>`;
+        list.appendChild(div);
+      });
+    }
+
+    function renderAll() {
+      applyLanguageAndLite();
+      renderOmni();
+      renderFoundation();
+      renderModules();
+      renderLoop();
+      renderMorningPage();
+      renderAlertsAndGate();
+      renderAuditLog();
+    }
+
+    /* =====================================================================
+       MODALS & INTERACTIONS
+       ===================================================================== */
+    function openModal(id) { document.getElementById(id).classList.add('is-open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('is-open'); }
+
+    function openAgentModal(mod, ag) {
+      editingAgent = { mod, ag };
+      document.getElementById('modalAgentModule').textContent = `${mod.tag} • ${mod.name}`;
+      document.getElementById('modalAgentName').textContent = ag.name;
+      document.getElementById('modalAgentRole').textContent = ag.role;
+      document.getElementById('modalAgentNotes').value = ag.notes || '';
+      renderStatusButtons(ag.status);
+      openModal('agentModal');
+    }
+
+    function renderStatusButtons(current) {
+      const wrap = document.getElementById('modalStatusButtons');
+      wrap.innerHTML = '';
+      STATUS_CYCLE.forEach(st => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `btn btn-sm ${st === current ? 'btn-gold' : ''}`;
+        btn.textContent = STATUS_LABELS[st];
+        btn.onclick = () => {
+          editingAgent.tempStatus = st;
+          renderStatusButtons(st);
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function copyHandoff(targetAi) {
+      if (!editingAgent) return;
+      const { mod, ag } = editingAgent;
+      const notes = document.getElementById('modalAgentNotes').value;
+      const prompt = `[SoloForge AI Handoff → ${targetAi}]\nOwner: Nick Santiago\nModule: ${mod.name}\nAgent: ${ag.name} (${ag.role})\nStatus: ${editingAgent.tempStatus || ag.status}\nNotes: ${notes || 'No extra notes'}\n\nTask: Execute this agent's step with honest labeling, clear structure, and concise output ready for SoloForge AI review.`;
+      copyText(prompt, `Copied handoff prompt for ${targetAi}`);
+    }
+
+    function openKbModal(key) {
+      editingKbKey = key;
+      const info = state.kb[key];
+      document.getElementById('kbModalTitle').textContent = key;
+      document.getElementById('kbModalFiles').textContent = `Markdown files indexed: ${info.count}`;
+      document.getElementById('kbModalTextarea').value = info.notes || '';
+      openModal('kbModal');
+    }
+
+    function openOwnerModal() {
+      document.getElementById('ownerText').value = '';
+      openModal('ownerModal');
+    }
+
+    function openLinkModal(key) {
+      editingLinkKey = key;
+      document.getElementById('linkModalTitle').textContent = key === 'github' ? 'GitHub Repository Link' : 'Google Drive Folder Link';
+      document.getElementById('linkModalInput').value = state.links[key] || '';
+      openModal('linkModal');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* =====================================================================
+       EVENT LISTENERS
+       ===================================================================== */
+    document.getElementById('langToggleBtn').onclick = () => {
+      state.lang = state.lang === 'en' ? 'ja' : 'en';
+      saveState();
+      applyLanguageAndLite();
+    };
+
+    document.getElementById('liteToggleBtn').onclick = () => {
+      state.liteMode = !state.liteMode;
+      saveState();
+      applyLanguageAndLite();
+      toast(state.liteMode ? 'Lite Mode enabled (animations reduced)' : 'Lite Mode disabled');
+    };
+
+    document.getElementById('quickInputBtn').onclick = openOwnerModal;
+
+    document.getElementById('saveAgentBtn').onclick = () => {
+      if (!editingAgent) return;
+      const { ag } = editingAgent;
+      if (editingAgent.tempStatus) ag.status = editingAgent.tempStatus;
+      ag.notes = document.getElementById('modalAgentNotes').value.trim();
+      saveState();
+      renderModules();
+      renderMorningPage();
+      closeModal('agentModal');
+      logEvent(`Updated agent "${ag.name}" → ${STATUS_LABELS[ag.status]}`, 'agent');
+      toast(`${ag.name} saved`);
+    };
+
+    document.getElementById('saveKbBtn').onclick = () => {
+      if (!editingKbKey) return;
+      state.kb[editingKbKey].notes = document.getElementById('kbModalTextarea').value;
+      saveState();
+      closeModal('kbModal');
+      logEvent(`Saved Knowledge Base notes in ${editingKbKey}`, 'kb');
+      toast(`Saved ${editingKbKey}`);
+    };
+
+    document.getElementById('saveOwnerInputBtn').onclick = () => {
+      const type = document.getElementById('ownerType').value;
+      const text = document.getElementById('ownerText').value.trim();
+      if (!text) return toast('Please enter a note first.');
+      state.ownerInputs.unshift({ id: Date.now(), type, text, ts: nowTime() });
+      saveState();
+      renderFoundation();
+      closeModal('ownerModal');
+      logEvent(`Owner Input added (${type})`, 'kb');
+      toast('Owner Input saved');
+    };
+
+    document.getElementById('saveLinkBtn').onclick = () => {
+      if (!editingLinkKey) return;
+      state.links[editingLinkKey] = document.getElementById('linkModalInput').value.trim();
+      saveState();
+      closeModal('linkModal');
+      toast('Repository link saved');
+    };
+
+    document.getElementById('openLinkExternalBtn').onclick = () => {
+      const url = document.getElementById('linkModalInput').value.trim();
+      if (url) window.open(url, '_blank', 'noopener');
+    };
+
+    document.getElementById('advanceLoopBtn').onclick = () => {
+      state.loopStep = (state.loopStep + 1) % state.loopLabels.length;
+      saveState();
+      renderLoop();
+      logEvent(`Autonomous Loop advanced to: ${state.loopLabels[state.loopStep]}`, 'agent');
+    };
+
+    document.getElementById('resetLoopBtn').onclick = () => {
+      state.loopStep = 0;
+      saveState();
+      renderLoop();
+      logEvent('Autonomous Loop reset to Step 1.', 'agent');
+    };
+
+    document.getElementById('regenReportBtn').onclick = () => {
+      const counts = getAgentCounts();
+      const pending = state.alerts.filter(a => a.status === 'pending').length;
+      const md = `# morning-page.md — SoloForge AI\nGenerated: ${nowTime()} JST\nOwner: Nick Santiago\n\n- Videos Made: ${state.metrics.videosMade}\n- Views Yesterday: ${state.metrics.viewsYesterday.toLocaleString()}\n- Leads Caught: ${state.metrics.leadsCaught}\n- Calls Booked: ${state.metrics.callsBooked}\n- Agents Running: ${counts.running} / ${counts.total}\n- Waiting on You: ${pending}\n`;
+      renderMorningPage();
+      copyText(md, 'morning-page.md regenerated & copied!');
+      logEvent('Regenerated and copied morning-page.md summary.', 'live');
+    };
+
+    ['chkAccuracy', 'chkBrand', 'chkHuman'].forEach(id => {
+      document.getElementById(id).onchange = updateGateButtonState;
+    });
+
+    document.getElementById('clearChecksBtn').onclick = clearGateChecks;
+
+    document.getElementById('approveGoLiveBtn').onclick = () => {
+      const sel = state.alerts.find(a => a.id === state.selectedAlertId);
+      if (!sel) return;
+      sel.status = 'live';
+      state.metrics.videosMade += 1;
+      saveState();
+      clearGateChecks();
+      renderAlertsAndGate();
+      renderMorningPage();
+      logEvent(`GATEKEEPER RELEASED: "${sel.title}" marked as Goes Live.`, 'live');
+      toast(`"${sel.title}" released!`);
+    };
+
+    // JSON Backup & Restore
+    document.getElementById('exportJsonBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `soloforge-ai-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      toast('JSON backup exported');
+    };
+
+    document.getElementById('importJsonBtn').onclick = () => {
+      document.getElementById('importFileInput').click();
+    };
+
+    document.getElementById('importFileInput').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = Object.assign(createDefaultState(), JSON.parse(reader.result));
+          saveState();
+          renderAll();
+          toast('JSON backup imported!');
+        } catch (err) {
+          toast('Invalid JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    document.getElementById('resetDataBtn').onclick = () => {
+      state = createDefaultState();
+      saveState();
+      renderAll();
+      toast('SoloForge AI state reset');
+    };
+
+    // Initial Boot
+    renderAll();
+  </script>
+</body>
+</html>
